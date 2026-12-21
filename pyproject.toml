@@ -1,0 +1,30 @@
+[project]
+name = "vanta"
+version = "0.2.0"
+description = "Traceable financial diagnostics from corporate disclosures"
+requires-python = ">=3.12"
+dependencies = [
+    "httpx>=0.28,<1",
+    "psycopg[binary]>=3.2,<4",
+    "python-dotenv>=1.0,<2",
+]
+
+[project.scripts]
+vanta = "vanta.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.9,<0.13"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = ["pytest>=8,<10", "ruff>=0.12,<1"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+extend-exclude = ["docs/phase-0.1", ".local"]
+
+[tool.ruff.lint]
+extend-select = ["I"]

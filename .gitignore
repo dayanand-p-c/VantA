@@ -1,0 +1,18 @@
+.venv/
+.uv-cache/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+build/
+dist/
+*.egg-info/
+
+# Machine-local configuration, caches, PostgreSQL binaries and cluster.
+.env
+.env.*
+!.env.example
+.local/
+data/raw/
+.streamlit/secrets.toml
