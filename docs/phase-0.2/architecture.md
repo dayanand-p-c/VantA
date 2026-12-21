@@ -62,7 +62,7 @@ and absent revenue.
 
 Start a branch from the latest agreed base. For each change, write down the
 question it answers, implement the smallest testable step and run the
-[checks](../../README.md#run-the-development-checks). For database changes,
+[checks](../setup/README.md#run-the-development-checks). For database changes,
 also run the database check. Review the diff and staged paths for local files
 before committing. Update `pyproject.toml` and `uv.lock` together when changing
 dependencies.

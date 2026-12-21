@@ -73,7 +73,7 @@ def main() -> None:
     parser.add_argument("action", choices=["start", "stop", "status"])
     args = parser.parse_args()
     if not (BIN / "pg_ctl.exe").exists():
-        raise SystemExit("Install the Windows PostgreSQL binaries as described in README.md.")
+        raise SystemExit("Install the Windows PostgreSQL binaries using docs/setup/README.md.")
     if args.action == "start":
         start()
     elif args.action == "stop":
