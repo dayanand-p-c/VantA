@@ -60,7 +60,8 @@ and absent revenue.
 
 ## Development workflow
 
-Start a branch from the latest agreed base. For each change, write down the
+Work directly on `main` and push verified changes to `origin/main` unless a
+separate branch is requested. For each change, write down the
 question it answers, implement the smallest testable step and run the
 [checks](../setup/README.md#run-the-development-checks). For database changes,
 also run the database check. Review the diff and staged paths for local files
