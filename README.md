@@ -23,13 +23,14 @@ those changes add up and what they mean for comparisons across companies.
 
 ## Project status
 
-**Phase 0.2 is complete.** The first study covers three beverage companies from
-FY2023 through FY2025. An offline checker reconciles nine manually transcribed
-company-year observations and calculates revenue growth and operating margins.
+**Phase 1 is complete for the three-company pilot.** VantA retrieves SEC Company
+Facts, selects revenue and operating income for FY2023–FY2025 and checks each
+amount against the manual study. All 18 amounts matched. The
+[Phase 1 journal](docs/blog/phase-1.md) traces one margin back to its filing
+and explains how to reproduce all nine results.
 
-**Next up** is automated extraction from SEC EDGAR. The first test will reproduce
-Coca-Cola’s FY2025 figures directly from the filing data. Later phases will add
-validated financial records, peer benchmarking and an interactive dashboard.
+**Next up** is storing the original observations and the reasons for selecting
+them in PostgreSQL. Peer benchmarking and an interactive dashboard will follow.
 
 [Reference data](docs/phase-0.1/annual_statements_usd_millions.csv) ·
 [Architecture and roadmap](docs/phase-0.2/architecture.md) ·

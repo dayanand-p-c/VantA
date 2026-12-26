@@ -59,5 +59,34 @@ Run `uv run vanta check --sec` to check the format locally. No request is sent.
 Shell variables override `.env`, which overrides `.local/database.env`.
 Keep credentials and personal contact details out of tracked files.
 
-See the [architecture and development workflow](../phase-0.2/architecture.md)
-for the first live-data acceptance test.
+## Run the Phase 1 pilot
+
+Run these commands from the repository root in PowerShell or the VS Code terminal.
+Only the commands with `--refresh` query EDGAR. PostgreSQL is optional for this phase.
+
+```powershell
+# Validate the local contact before making any requests.
+uv run vanta check --sec
+
+# Download Coca-Cola alone and check its three fiscal years.
+uv run vanta extract --ticker KO --refresh
+
+# Download all three issuers and verify all 18 amounts.
+uv run vanta extract --refresh
+
+# Replay the latest saved response per issuer without contacting the SEC.
+uv run vanta extract
+```
+
+Use `--ticker KO`, `--ticker PEP` or `--ticker KDP` to limit either mode to one
+company. Each download has its own directory under `data/raw/`, containing
+`companyfacts.json` and `source.json`. Each successful run writes
+`data/reports/all-annual.csv` or the corresponding ticker file, such as
+`data/reports/KO-annual.csv`. The receipt paths in the CSV are relative to the
+repository root. Both generated directories are excluded from Git.
+
+If the command fails, check its error before using an older report. A missing
+snapshot needs an initial download. A checksum mismatch means the local copy
+has changed. Preserve it for inspection and run `--refresh` to save a new copy.
+For conflicting values, inspect the reported tags and the linked statement.
+See the [walkthrough](../blog/phase-1.md) for the selection rules and results.

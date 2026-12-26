@@ -15,4 +15,5 @@ dist/
 !.env.example
 .local/
 data/raw/
+data/reports/
 .streamlit/secrets.toml
