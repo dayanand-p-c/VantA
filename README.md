@@ -29,10 +29,12 @@ amount against the manual study. All 18 amounts matched. The
 [Phase 1 journal](docs/blog/phase-1.md) traces one margin back to its filing
 and explains how to reproduce all nine results.
 
-**Next up is [Phase 1.1, on-demand company discovery and automated onboarding](docs/phase-0.2/architecture.md#phase-11-on-demand-company-discovery-and-automated-onboarding).**
-Users will be able to enter two supported companies by name or ticker. VantA
-will find their SEC filings and prepare the figures without manual database
-entry. Phase 2 will add PostgreSQL storage.
+**Phase 1.1 is complete.** [Compare two companies](docs/setup/README.md#compare-two-companies-online)
+by name or stock ticker. VantA finds supported US annual filings, shows revenue
+and operating income, and flags different reporting periods. The
+[Colgate-Palmolive and P&G example](docs/blog/phase-1.1.md) shows why that matters.
+
+**Next up** is Phase 2, storing the figures and their filing history in PostgreSQL.
 
 [Reference data](docs/phase-0.1/annual_statements_usd_millions.csv) ·
 [Architecture and roadmap](docs/phase-0.2/architecture.md) ·

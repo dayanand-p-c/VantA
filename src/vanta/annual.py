@@ -1,4 +1,4 @@
-"""Select annual USD amounts from the three FY2025 comparative statements."""
+"""Select annual USD amounts for discovered filings and the fixed FY2025 pilot."""
 
 import csv
 from dataclasses import asdict, dataclass
@@ -51,19 +51,27 @@ class Amount:
     matches: int
 
 
+class MissingFact(ValueError):
+    """A newer SEC snapshot may cover an absent annual observation."""
+
+
+def usd_rows(concepts: dict, tag: str) -> list[dict]:
+    # Both the pilot and discovery must reject malformed data and non-USD units.
+    concept = concepts.get(tag, {})
+    units = concept.get("units", {}) if isinstance(concept, dict) else None
+    rows = units.get("USD", []) if isinstance(units, dict) else None
+    if not isinstance(rows, list) or any(not isinstance(row, dict) for row in rows):
+        raise ValueError(f"Malformed USD observations for {tag}.")
+    return rows
+
+
 def select_amount(
     concepts: dict, filing: Filing, start: str, end: str, tags: tuple[str, ...]
 ) -> Amount:
     # A later filing can repeat an earlier year. Match the report and both dates.
     matches = []
     for tag in tags:
-        # Fail explicitly on a malformed concept instead of ignoring a possible conflict.
-        concept = concepts.get(tag, {})
-        units = concept.get("units", {}) if isinstance(concept, dict) else None
-        rows = units.get("USD", []) if isinstance(units, dict) else None
-        if not isinstance(rows, list) or any(not isinstance(row, dict) for row in rows):
-            raise ValueError(f"Malformed USD observations for {tag}.")
-        for row in rows:
+        for row in usd_rows(concepts, tag):
             if (
                 row.get("accn") == filing.accession
                 and row.get("form") == "10-K"
@@ -80,7 +88,7 @@ def select_amount(
     # Never choose a winner based on ordering or on the reference amounts.
     label = f"{filing.accession} {start} to {end} {tags[0]}"
     if not matches:
-        raise ValueError(f"Missing annual USD fact for {label}.")
+        raise MissingFact(f"Missing annual USD fact for {label}.")
     if len({(value, filed) for _, value, filed in matches}) != 1:
         raise ValueError(f"Conflicting facts for {label}: {matches}")
     labels = "|".join(sorted({tag for tag, _, _ in matches}))
@@ -113,9 +121,10 @@ class Annual:
         return Decimal(self.operating_income_usd) * 100 / self.revenue_usd
 
 
-def extract(ticker: str, data: dict) -> list[Annual]:
-    # Refuse an issuer mix-up before looking up any financial concepts.
-    filing = FILINGS[ticker]
+def extract(ticker: str, data: dict, *, filing: Filing | None = None) -> list[Annual]:
+    # The original benchmark uses fixed filings. Discovery provides the actual filing.
+    if filing is None:
+        filing = FILINGS[ticker]
     if data.get("cik") != filing.cik:
         raise ValueError(f"Wrong issuer for {ticker}.")
     concepts = data["facts"]["us-gaap"]

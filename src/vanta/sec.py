@@ -1,11 +1,27 @@
 """Capture SEC Company Facts and replay the same bytes offline."""
 
 import json
+import time
 from datetime import UTC, datetime
 from hashlib import sha256
 from pathlib import Path
 
 import httpx
+
+
+def get(client: httpx.Client, url: str) -> bytes:
+    # Pace all directory, filing and facts requests. Keep private headers out of the log.
+    time.sleep(0.25)
+    print(f"GET {url}", flush=True)
+    response = client.get(url)
+    response.raise_for_status()
+    return response.content
+
+
+def latest(root: Path, cik: int) -> Path | None:
+    # Only completed downloads have a receipt. UTC folder names sort chronologically.
+    receipt = max((root / f"CIK{cik:010d}").glob("*/source.json"), default=None)
+    return receipt.parent if receipt else None
 
 
 def company_url(cik: int) -> str:
@@ -28,11 +44,8 @@ def decode_facts(body: bytes, cik: int) -> dict:
 def capture(client: httpx.Client, root: Path, cik: int) -> Path:
     # Keep the original JSON intact so future selections can be audited.
     url = company_url(cik)
-    print(f"GET {url}", flush=True)
-    response = client.get(url)
-    response.raise_for_status()
+    body = get(client, url)
     retrieved = datetime.now(UTC)
-    body = response.content
     decode_facts(body, cik)
 
     # Give every download a separate directory to preserve earlier reports.

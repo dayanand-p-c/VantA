@@ -12,6 +12,8 @@ context after those inputs have been verified.
 | `docs/phase-0.1/` | Nine annual statements and the independent offline checker |
 | `src/vanta/cli.py` | Run environment checks, download SEC data or replay saved files |
 | `src/vanta/sec.py` and `src/vanta/annual.py` | Save SEC responses and verify annual figures for the three pilot companies |
+| `src/vanta/discovery.py` | Resolve company names and tickers and find annual reports in SEC filing history |
+| `src/vanta/onboarding.py` | Select an annual period, reuse or download facts and report both companies with filing links |
 | `scripts/` | Install and manage an isolated Windows development database |
 | `tests/` | Protect the reference results and environment checks |
 | `.local/` and `.env` | Keep generated database files, credentials and contact information on this machine |
@@ -27,9 +29,9 @@ database. A successful connection check says nothing about filing coverage.
    `data/raw/` with its retrieval time, URL and CIK. Reuse a saved response for
    repeatable tests. Keep each fact's taxonomy, tag, value, unit, start and end
    dates, form, filing date and accession.
-2. **Phase 1.1, company discovery and onboarding (next).** Find companies by
+2. **Phase 1.1, company discovery and onboarding (complete).** Find companies by
    name or ticker and prepare annual figures on demand using local files.
-3. **Phase 2, validation and storage.** Save companies by SEC identifier (CIK)
+3. **Phase 2, validation and storage (next).** Save companies by SEC identifier (CIK)
    and reuse their records on later searches. Store original observations separately
    from selections in PostgreSQL. Match consolidated annual USD facts by issuer,
    exact duration and filing. Preserve earlier reports and later comparatives.
@@ -46,9 +48,9 @@ database. A successful connection check says nothing about filing coverage.
 
 ## Phase 1.1 On-demand company discovery and automated onboarding
 
-**Goal before Phase 2.** Enter two companies outside the pilot at the command
-line and get annual revenue and operating income for both. The first release
-will support SEC filers reporting these figures in USD under US GAAP on Form 10-K.
+**Available now.** [Enter two companies at the command line](../setup/README.md#compare-two-companies-online)
+to get annual revenue and operating income for both. Coverage is limited to
+SEC filers reporting supported figures in USD under US GAAP on Form 10-K.
 
 1. **Identify each company.** Search SEC records by company name or ticker.
    Show the legal name, ticker and CIK. If several issuers match, let the user
@@ -64,7 +66,11 @@ will support SEC filers reporting these figures in USD under US GAAP on Form 10-
 4. **Show the result.** Display each company’s actual fiscal dates, amounts,
    filing links and whether VantA downloaded or reused the data.
 
-### How we will verify Phase 1.1
+### How to verify Phase 1.1
+
+The [live example](../blog/phase-1.1.md) used Colgate-Palmolive and P&G.
+The [offline tests](../../tests/test_onboarding.py) simulate new and incomplete
+filings without sending requests to the SEC.
 
 - Start with an empty local cache. Find two supported companies outside KO,
   PEP and KDP, one by name and one by ticker. Check both against their filings

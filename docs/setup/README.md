@@ -62,7 +62,7 @@ Keep credentials and personal contact details out of tracked files.
 ## Run the Phase 1 pilot
 
 Run these commands from the repository root in PowerShell or the VS Code terminal.
-Only the commands with `--refresh` query EDGAR. PostgreSQL is optional for this phase.
+Only pilot commands with `--refresh` query EDGAR. PostgreSQL is optional for this phase.
 
 ```powershell
 # Validate the local contact before making any requests.
@@ -90,3 +90,41 @@ snapshot needs an initial download. A checksum mismatch means the local copy
 has changed. Preserve it for inspection and run `--refresh` to save a new copy.
 For conflicting values, inspect the reported tags and the linked statement.
 See the [walkthrough](../blog/phase-1.md) for the selection rules and results.
+
+## Compare two companies online
+
+Set the [SEC contact](#sec-contact) first. Run these commands from the project
+root. This feature needs internet access. It runs without a database, a list
+of preset companies or a reference CSV.
+
+```powershell
+# Look up a name and a ticker for the same labelled fiscal year.
+uv run vanta compare "Colgate-Palmolive" PG --year 2025
+
+# Use each company's latest annual filing. The years may differ.
+uv run vanta compare CL PG
+
+# Download new Company Facts files even if saved files cover that year.
+uv run vanta compare CL PG --year 2025 --refresh
+```
+
+**Choosing companies.** Quote names that contain spaces. VantA tries an exact
+ticker, an exact name and then a phrase within the company name. For multiple
+matches, rerun with a suggested ticker or a more specific name. Two share
+classes of one issuer count as the same company.
+
+**Reading the output.** Each run checks the SEC directory and filing history.
+`downloaded` and `reused` describe the larger Company Facts files. The terminal
+shows the dates, revenue, operating income in dollars and the original 10-K links.
+The JSON report in `data/reports/` includes the issuer IDs, fiscal years,
+accounting tags and paths to the source receipts. The same pair and year reuse
+the same report path. A failed comparison leaves any earlier report in place.
+Check the success message before using it.
+
+**Coverage.** The comparison uses the issuer’s own 10-K for each fiscal year.
+The fixed pilot instead uses the three columns of each FY2025 filing. Reported
+values can change between filings. Discovery supports annual US GAAP figures
+in USD over 52 or 53 weeks or 365 or 366 days. It requires a supported revenue
+tag and `OperatingIncomeLoss`. Missing amounts, conflicting facts and amendments
+require review. VantA will not silently substitute a quarter or another year.
+See the [worked example](../blog/phase-1.1.md).
