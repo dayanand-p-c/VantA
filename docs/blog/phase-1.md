@@ -89,6 +89,8 @@ The [command line](../../src/vanta/cli.py) prints each web request, the local fi
 
 On December 26, the live run and offline replay produced byte-for-byte identical reports. The [extraction tests](../../tests/test_extraction.py) also cover quarterly figures, competing tags, incorrect units, changed downloads and the scale error that leaves a margin unchanged.
 
-## What remains for Phase 2
+## What comes next
 
-This pilot covers three reviewed filings, two financial inputs and nine fiscal periods. Adding another company requires reviewing its filing, fiscal calendar and tags. Phase 2 will store the observations in PostgreSQL and record why VantA chose each one. That will make it possible to compare an originally reported figure with a later comparative and see what changed.
+This pilot covers three reviewed filings, two financial inputs and nine fiscal periods. Adding another company still requires reviewing its filing, fiscal calendar and tags. In [Phase 1.1](../phase-0.2/architecture.md#phase-11-on-demand-company-discovery-and-automated-onboarding), I’ll test whether VantA can do that work on demand when someone enters a company name or ticker.
+
+Phase 2 will store the observations in PostgreSQL and record why VantA chose each one. That will make it possible to compare an originally reported figure with a later comparative and see what changed.

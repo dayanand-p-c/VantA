@@ -10,7 +10,8 @@ context after those inputs have been verified.
 | Location | Responsibility |
 | --- | --- |
 | `docs/phase-0.1/` | Nine annual statements and the independent offline checker |
-| `src/vanta/cli.py` | Check the Python package, database connection and SEC contact format |
+| `src/vanta/cli.py` | Run environment checks, download SEC data or replay saved files |
+| `src/vanta/sec.py` and `src/vanta/annual.py` | Save SEC responses and verify annual figures for the three pilot companies |
 | `scripts/` | Install and manage an isolated Windows development database |
 | `tests/` | Protect the reference results and environment checks |
 | `.local/` and `.env` | Keep generated database files, credentials and contact information on this machine |
@@ -19,25 +20,60 @@ The Python package and command line provide one place to exercise each new
 capability before adding a dashboard. PostgreSQL starts with an empty application
 database. A successful connection check says nothing about filing coverage.
 
-## Planned data flow
+## Roadmap
 
-1. **Phase 1, source capture.** Fetch [SEC Company Facts](https://www.sec.gov/search-filings/edgar-application-programming-interfaces)
+1. **Phase 1, source capture (pilot complete).** Fetch [SEC Company Facts](https://www.sec.gov/search-filings/edgar-application-programming-interfaces)
    with HTTPX and the configured contact. Save the original response under
    `data/raw/` with its retrieval time, URL and CIK. Reuse a saved response for
    repeatable tests. Keep each fact's taxonomy, tag, value, unit, start and end
    dates, form, filing date and accession.
-2. **Phase 2, validation and storage.** Store original observations separately
+2. **Phase 1.1, company discovery and onboarding (next).** Find companies by
+   name or ticker and prepare annual figures on demand using local files.
+3. **Phase 2, validation and storage.** Save companies by SEC identifier (CIK)
+   and reuse their records on later searches. Store original observations separately
    from selections in PostgreSQL. Match consolidated annual USD facts by issuer,
    exact duration and filing. Preserve earlier reports and later comparatives.
    Record the selection reason and distinguish missing facts, matching duplicates
    and conflicts. Keep a link to the source statement for each input.
-3. **Phase 3, analysis.** Validate issuer, period, accession, currency and scale
+4. **Phase 3, analysis.** Validate issuer, period, accession, currency and scale
    before dividing operating income by revenue. Suppress the ratio for missing
    or nonpositive revenue. Compute changes with unrounded amounts and round at
    display time. Keep the issuer-specific cost groupings out of peer rankings.
-4. **Phase 4, presentation.** Streamlit and Plotly will display peer trends,
-   calculations and filing links. Keep narrative explanations distinct from
+5. **Phase 4, presentation.** Let users search for companies and change peers
+   in the dashboard. Streamlit and Plotly will display peer trends, calculations
+   and filing links. Keep narrative explanations distinct from
    reported amounts. Add UI dependencies when the interface is built.
+
+## Phase 1.1 On-demand company discovery and automated onboarding
+
+**Goal before Phase 2.** Enter two companies outside the pilot at the command
+line and get annual revenue and operating income for both. The first release
+will support SEC filers reporting these figures in USD under US GAAP on Form 10-K.
+
+1. **Identify each company.** Search SEC records by company name or ticker.
+   Show the legal name, ticker and CIK. If several issuers match, let the user
+   choose. Explain when no match is found.
+2. **Find the annual filing.** Check the issuer’s filing history for the
+   requested fiscal year. Use the latest annual report by default. Reuse a
+   saved response when it covers that filing. Fetch missing or updated data
+   and preserve earlier snapshots.
+3. **Check the figures.** Determine the fiscal dates and reporting tags from
+   the filing. Match both amounts to the same issuer, filing, period and unit.
+   Keep the source link for each amount. Flag conflicting values, missing
+   periods and unsupported filings so users can see why a comparison is incomplete.
+4. **Show the result.** Display each company’s actual fiscal dates, amounts,
+   filing links and whether VantA downloaded or reused the data.
+
+### How we will verify Phase 1.1
+
+- Start with an empty local cache. Find two supported companies outside KO,
+  PEP and KDP, one by name and one by ticker. Check both against their filings
+  without editing Python, adding benchmark CSV rows or entering database records.
+- Repeat the search and confirm that unchanged filings reuse saved data.
+  Simulate a newer filing and verify that the previous snapshot remains available.
+- Test ambiguous names, unknown tickers and unsupported reports. Confirm that
+  VantA explains the issue and never substitutes another company or a quarter.
+- Rerun the original pilot and confirm all 18 amounts still match.
 
 ## First live-data acceptance test
 

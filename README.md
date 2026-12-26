@@ -29,8 +29,10 @@ amount against the manual study. All 18 amounts matched. The
 [Phase 1 journal](docs/blog/phase-1.md) traces one margin back to its filing
 and explains how to reproduce all nine results.
 
-**Next up** is storing the original observations and the reasons for selecting
-them in PostgreSQL. Peer benchmarking and an interactive dashboard will follow.
+**Next up is [Phase 1.1, on-demand company discovery and automated onboarding](docs/phase-0.2/architecture.md#phase-11-on-demand-company-discovery-and-automated-onboarding).**
+Users will be able to enter two supported companies by name or ticker. VantA
+will find their SEC filings and prepare the figures without manual database
+entry. Phase 2 will add PostgreSQL storage.
 
 [Reference data](docs/phase-0.1/annual_statements_usd_millions.csv) ·
 [Architecture and roadmap](docs/phase-0.2/architecture.md) ·
